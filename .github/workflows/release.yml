@@ -1,10 +1,19 @@
 name: Release
 
-# Push a tag like v1.1.0 and this builds the jar for every Minecraft version
-# and publishes a GitHub release with all of them attached.
+# Builds the jar for every Minecraft version and publishes a GitHub release with all of them attached.
+# Start it from the Actions tab: Release -> Run workflow, and type the version (for example v1.1.0).
+# Pushing a tag like v1.1.0 starts it too.
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.1.0"
+        required: true
   push:
     tags: ["v*"]
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   build:
@@ -44,6 +53,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -l jars
-          gh release create "${GITHUB_REF_NAME}" jars/*.jar \
-            --title "Volytra Goto ${GITHUB_REF_NAME#v} for Minecraft 26.1.x, 26.2 and 26.3" \
+          gh release create "$TAG" jars/*.jar --target "$GITHUB_SHA" \
+            --title "Volytra Goto ${TAG#v} for Minecraft 26.1.x, 26.2 and 26.3" \
             --notes-file .github/release-notes.md
