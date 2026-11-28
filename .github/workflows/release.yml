@@ -1,0 +1,58 @@
+name: Release
+
+# Builds the jar for every Minecraft version and publishes a GitHub release with all of them attached.
+# Start it from the Actions tab: Release -> Run workflow, and type the version (for example v1.1.0).
+# Pushing a tag like v1.1.0 starts it too.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.1.0"
+        required: true
+  push:
+    tags: ["v*"]
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        mc: ["26.1.2", "26.2", "26.3"]
+    name: Minecraft ${{ matrix.mc }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: ./gradlew build -Pmc=${{ matrix.mc }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ matrix.mc }}
+          path: build/libs/*.jar
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: jars
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l jars
+          gh release create "$TAG" jars/*.jar --target "$GITHUB_SHA" \
+            --title "Volytra Goto ${TAG#v} for Minecraft 26.1.x, 26.2 and 26.3" \
+            --notes-file .github/release-notes.md
