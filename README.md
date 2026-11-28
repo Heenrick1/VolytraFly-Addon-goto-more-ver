@@ -4,9 +4,20 @@ A [Meteor Client](https://meteorclient.com) addon that flies you somewhere with 
 walks you somewhere: give it coordinates, it plans a 3D route through the chunks it can see and steers
 [VolytraFly](https://github.com/Volizray/VolytraFly-Addon) along it, through Nether caves as well as open sky.
 
-**This is the Minecraft 26.2 branch.** The flight logic is the same code as the 1.21.11 version on the
-[main branch](https://github.com/NoSleepSmoke/volytra-goto), carried over to Minecraft 26.2, Meteor Client for 26.2 and
-VolytraFly 0.1.2. All of the testing so far was done on 1.21.11.
+> **This is an updated version of NOSLEEPSMOKE's Volytra Goto.**
+> The original addon was made by **NoSleepSmoke**: <https://github.com/NOSLEEPSMOKE/volytra-goto>.
+> All of the flight logic is their code. This repository only carries it over to more Minecraft versions
+> (26.1.x, 26.2 and 26.3) and builds a jar for each one. Please give them the credit.
+
+## Supported versions
+
+| Minecraft | Jar to use | Needs |
+| --- | --- | --- |
+| 26.1.x (built against 26.1.2) | `volytra-goto-<version>+mc26.1.2.jar` | Meteor Client for 26.1.2, VolytraFly 0.1.2 (26.1.2 jar) |
+| 26.2 | `volytra-goto-<version>+mc26.2.jar` | Meteor Client for 26.2, VolytraFly 0.1.2 (26.2 jar) |
+| 26.3 | `volytra-goto-<version>+mc26.3.jar` | Meteor Client for 26.3, VolytraFly 0.1.2 (26.3 jar) |
+
+The original flight testing was done by NoSleepSmoke on 1.21.11; the newer versions build and use the same logic.
 
 It was built and tested on 6b6t, and its timing is tuned to what that server accepts. It is a hacked-client module:
 only use it on servers whose rules allow that.
@@ -23,14 +34,18 @@ only use it on servers whose rules allow that.
 
 ## Requirements
 
-- Minecraft 26.2 with Fabric Loader (Java 25)
-- Meteor Client (for 26.2)
-- VolytraFly 0.1.2 (the 26.2 jar)
+- Minecraft 26.1.x, 26.2 or 26.3 with Fabric Loader (Java 25)
+- Meteor Client for the same Minecraft version
+- [VolytraFly](https://github.com/Volizray/VolytraFly-Addon/releases) 0.1.2, the jar for the same Minecraft version
 
 ## Install
 
-Download `volytra-goto-<version>.jar` from the [Releases page](https://github.com/NoSleepSmoke/volytra-goto/releases) and put it in your `.minecraft/mods` folder, next to
-Meteor Client and VolytraFly. That is the whole install: one jar, no extra files.
+Pick the jar that matches your Minecraft version (see the table above) and put it in your `.minecraft/mods`
+folder, next to Meteor Client and VolytraFly. That is the whole install: one jar, no extra files.
+
+The jars are built automatically on GitHub: open the **Actions** tab of this repository, click the latest green
+**Build** run, and download the jar for your version from **Artifacts** at the bottom of the page (it comes as a
+zip; unzip it to get the `.jar`).
 
 ## Use
 
@@ -76,15 +91,23 @@ The many smaller numbers (lava margins, take-off timing, how hard it may acceler
 
 ## Building
 
-Clone the repository, switch to this branch and run `./gradlew build` (`gradlew.bat build` on Windows) with a JDK 25 or
-newer. The jar ends up in `build/libs/`.
+Clone the repository and run, with a JDK 25 or newer:
+
+```
+./gradlew build -Pmc=26.3      # or -Pmc=26.2, or -Pmc=26.1.2
+```
+
+(`gradlew.bat build -Pmc=26.3` on Windows.) Without `-Pmc` it builds for 26.3. The jar ends up in `build/libs/`.
+What differs between the Minecraft versions (Minecraft, Meteor and VolytraFly versions) lives in `versions/`.
 
 Nothing has to be added by hand: the build downloads Minecraft, Meteor Client (from Meteor's maven) and VolytraFly
 (from its GitHub release) to compile against. None of them ends up inside the Volytra Goto jar.
 
 ## Credits
 
-By NoSleepSmoke, written with ChatGPT and Claude. It flies with [VolytraFly](https://github.com/Volizray/VolytraFly-Addon)
+Original addon by **NoSleepSmoke**, written with ChatGPT and Claude:
+<https://github.com/NOSLEEPSMOKE/volytra-goto>. This is updated code from NoSleepSmoke's original; the multi-version
+update (26.1.x / 26.2 / 26.3) is by Heenrick. It flies with [VolytraFly](https://github.com/Volizray/VolytraFly-Addon)
 by Volizray and runs on [Meteor Client](https://meteorclient.com).
 
 ## Licence
