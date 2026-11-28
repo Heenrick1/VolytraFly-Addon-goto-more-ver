@@ -4,6 +4,7 @@ name: Build
 # The finished jars can be downloaded from the run's "Artifacts" section on GitHub.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

@@ -244,6 +244,45 @@ public class BrainImpl implements Brain {
         }
     }
 
+    private static java.lang.reflect.Method swingMethod;
+    private static Object[] swingArgs;
+
+    /**
+     * Swings the main hand (the arm animation, and the swing packet the server expects while digging). Minecraft 26.1
+     * and 26.2 have swing(hand); 26.3 replaced it with swing(hand, SwingAnimation, boolean). The right one is looked
+     * up once by reflection so the same code builds and runs on every version.
+     */
+    private static void swingMainHand() {
+        try {
+            if (swingArgs == null) { // first call: look the method up
+                java.lang.reflect.Method one = null, three = null;
+                for (java.lang.reflect.Method m : LivingEntity.class.getMethods()) {
+                    if (!m.getName().equals("swing")) continue;
+                    Class<?>[] p = m.getParameterTypes();
+                    if (p.length == 1 && p[0] == InteractionHand.class) one = m;
+                    else if (p.length == 3 && p[0] == InteractionHand.class && p[2] == boolean.class) three = m;
+                }
+                if (one != null) {
+                    swingMethod = one;
+                    swingArgs = new Object[] {InteractionHand.MAIN_HAND};
+                }
+                else if (three != null) {
+                    Object animation = three.getParameterTypes()[1].getField("DEFAULT").get(null);
+                    swingMethod = three;
+                    swingArgs = new Object[] {InteractionHand.MAIN_HAND, animation, false};
+                }
+                else {
+                    LOG.warn("[VG] can't find LivingEntity.swing - digging without the arm swing");
+                    swingArgs = new Object[0];
+                }
+            }
+            if (swingMethod != null) swingMethod.invoke(mc.player, swingArgs);
+        }
+        catch (Throwable t) {
+            LOG.warn("[VG] arm swing failed", t);
+        }
+    }
+
     /** Minecraft 26.3 moved the game window from GLFW to SDL. */
     private static boolean usesSdlWindow() {
         try {
@@ -2889,14 +2928,14 @@ public class BrainImpl implements Brain {
             lookDo(target, () -> {
                 mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(
                     net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, target, net.minecraft.core.Direction.UP));
-                mc.player.swing(InteractionHand.MAIN_HAND);
+                swingMainHand();
             });
         }
         else if (!instant && mc.player.tickCount - pmStart == need) {
             lookDo(target, () -> {
                 mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(
                     net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, target, net.minecraft.core.Direction.UP));
-                mc.player.swing(InteractionHand.MAIN_HAND);
+                swingMainHand();
             });
             pendingBreak.put(target.asLong(), mc.player.tickCount);
         }
