@@ -1,24 +1,21 @@
 {
   "schemaVersion": 1,
-  "id": "volytrafly",
+  "id": "volytragoto",
   "version": "${version}",
-  "name": "Volytra Fly",
-  "description": "A Meteor Client addon specifically designed to maximise the flight envelope of elytra flight on 6b6t along with providing new quality-of-life features.",
-  "authors": [
-    "Volizray"
-  ],
+  "name": "Volytra Goto",
+  "description": "Meteor addon. Baritone-style goto for elytra: plans a 3D path through the loaded chunks and steers VolytraFly along it (.vgoto x z / x y z / stop).",
+  "authors": ["NoSleepSmoke"],
+  "contributors": ["ChatGPT", "Claude", "Heenrick (multi-version update)"],
   "contact": {
-    "sources": "https://github.com/Volizray/VolytraFly-Addon"
+    "sources": "https://github.com/NoSleepSmoke/volytra-goto"
   },
-  "icon": "assets/volytrafly/icon.png",
+  "license": "GPL-3.0",
   "environment": "client",
   "entrypoints": {
-    "meteor": [
-      "com.volytrafly.VolytraFlyAddon"
-    ]
+    "meteor": ["dev.volytragoto.VolytraGotoAddon"]
   },
+  "mixins": ["volytragoto.mixins.json"],
   "custom": {
-    "meteor-client:color": "225,25,25",
     "modmenu": {
       "parent": {
         "id": "meteor-client"
@@ -26,8 +23,10 @@
     }
   },
   "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "${mc_dependency}",
     "java": ">=25",
-    "minecraft": ["${mc_version}"],
-    "meteor-client": "*"
+    "meteor-client": "*",
+    "volytrafly": "*"
   }
 }
